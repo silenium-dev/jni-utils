@@ -5,14 +5,28 @@ import java.io.ObjectOutputStream
 import java.io.Serializable
 
 data class Platform(val os: OS, val arch: Arch, val extension: String? = null) : Serializable {
-    enum class OS {
-        WINDOWS, LINUX, DARWIN;
+    interface NixMeta {
+        val nix: String?
+        val hasNixSupport: Boolean
+    }
+
+    enum class OS(override val nix: String, override val hasNixSupport: Boolean = true) : NixMeta {
+        WINDOWS("windows", hasNixSupport = false),
+        LINUX("linux"),
+        DARWIN("darwin");
 
         override fun toString() = name.lowercase()
     }
 
-    enum class Arch {
-        X86, X86_64, ARM, ARM64, PPC64LE;
+    enum class Arch(override val nix: String? = null) : NixMeta {
+        X86("i686"),
+        X86_64("x86_64"),
+        ARM,
+        ARM64("aarch64"),
+        PPC64LE;
+
+        override val hasNixSupport: Boolean
+            get() = nix != null
 
         override fun toString() = name.lowercase()
     }
