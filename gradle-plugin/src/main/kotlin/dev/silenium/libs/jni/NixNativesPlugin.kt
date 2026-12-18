@@ -2,6 +2,7 @@ package dev.silenium.libs.jni
 
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.file.Directory
 import org.gradle.api.tasks.Delete
 import org.gradle.kotlin.dsl.register
 import org.gradle.kotlin.dsl.withType
@@ -34,7 +35,7 @@ class NixNativesPlugin : Plugin<Project> {
             inputs.files(ext.flakeDir.files("flake.nix", "flake.lock"))
             flakeDir.set(ext.flakeDir.asFile)
             libName.set(ext.libName)
-            resultDir.set(nixResultDir)
+            resultDir.set(nixResultDir.map(Directory::getAsFile))
             showLogs.set(ext.showLogs)
         }
 
@@ -42,7 +43,7 @@ class NixNativesPlugin : Plugin<Project> {
             if (ext.processResources.get()) {
                 project.tasks.withType<ProcessResources>().configureEach { task ->
                     if (task.name != "processResources") return@configureEach
-                    val out = nixBuild.flatMap { it.resultDir.asFile }
+                    val out = nixBuild.flatMap(NixBuildTask::resultDir)
                     task.from(out)
                     task.dirPermissions {
                         it.unix("755")
