@@ -37,6 +37,9 @@ data class Platform(val os: OS, val arch: Arch, val extension: String? = null) :
     val osArch
         get() = "$os-$arch"
 
+    val nixOsArch
+        get() = arch.nix?.let { "${os.nix}-$it" }
+
     val capitalized
         get() = full
             .split("-")
