@@ -4,10 +4,7 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Exec
 import org.gradle.api.tasks.Input
-import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.OutputDirectory
-import org.gradle.api.tasks.PathSensitive
-import org.gradle.api.tasks.PathSensitivity
 import org.gradle.work.DisableCachingByDefault
 import java.io.File
 
@@ -27,6 +24,12 @@ abstract class NixBuildTask : Exec() {
 
     override fun exec() {
         val logArgs = arrayOf("--print-build-logs").takeIf { showLogs.get() } ?: arrayOf()
+        resultDir.get().asFile.let {
+            if (it.exists()) {
+                it.deleteRecursively()
+            }
+            it.parentFile.mkdirs()
+        }
         commandLine("nix", "build", "-o", resultDir.get().asFile.absolutePath, *logArgs, ".#${libName.get()}")
         standardOutput = System.out
         errorOutput = System.out
