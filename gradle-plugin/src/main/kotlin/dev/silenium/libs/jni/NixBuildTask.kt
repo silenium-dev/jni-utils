@@ -24,7 +24,6 @@ abstract class NixBuildTask : Exec() {
 
     init {
         outputs.upToDateWhen { false }
-        outputs.dir(resultDir)
     }
 
     @OptIn(ExperimentalPathApi::class)
