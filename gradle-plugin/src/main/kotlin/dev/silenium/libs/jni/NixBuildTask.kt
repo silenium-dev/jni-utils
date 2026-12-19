@@ -3,7 +3,6 @@ package dev.silenium.libs.jni
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Exec
 import org.gradle.api.tasks.Input
-import org.gradle.api.tasks.OutputDirectory
 import org.gradle.work.DisableCachingByDefault
 import java.io.File
 import kotlin.io.path.*
@@ -17,7 +16,7 @@ abstract class NixBuildTask : Exec() {
     abstract val showLogs: Property<Boolean>
 
     @get:Input
-    abstract val resultDir: Property<File>
+    abstract val result: Property<File>
 
     @get:Input
     abstract val flakeDir: Property<File>
@@ -29,7 +28,7 @@ abstract class NixBuildTask : Exec() {
     @OptIn(ExperimentalPathApi::class)
     override fun exec() {
         val logArgs = arrayOf("--print-build-logs").takeIf { showLogs.get() } ?: arrayOf()
-        val outDir = resultDir.get().toPath()
+        val outDir = result.get().toPath()
         if (outDir.exists()) {
             outDir.deleteRecursively()
         }
